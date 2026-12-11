@@ -1,0 +1,56 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import Base from '../layouts/Base.astro';
+import FormAdhesion from '../components/FormAdhesion.astro';
+import { useTraductions } from '../i18n';
+import { url } from '../lib/url';
+
+const t = useTraductions();
+const a = t.adhesion;
+
+// Photo du bandeau : déposer le fichier dans public/images/bandeau-adherer.webp
+// (paysage, WebP ou JPG, moins de 400 Ko). Sans photo, le bandeau
+// affiche le dégradé de la charte.
+const PHOTO = 'images/bandeau-adherer.webp';
+const photoPresente = existsSync(join(process.cwd(), 'public', PHOTO));
+---
+<Base titre={a.meta.titre} description={a.meta.description}>
+  <section
+    class:list={['relative isolate overflow-hidden', !photoPresente && 'degrade']}
+    aria-labelledby="adherer-titre"
+  >
+    {photoPresente && (
+      <img
+        src={url(`/${PHOTO}`)}
+        alt=""
+        class="absolute inset-0 -z-10 size-full object-cover object-[center_30%]"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+    )}
+    <!-- Voile sombre : garantit le contraste AA du texte blanc sur la photo -->
+    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-encre/85 via-encre/60 to-encre/40" aria-hidden="true"></div>
+
+    <div class="mx-auto flex min-h-[22rem] max-w-6xl flex-col justify-end px-4 pb-12 pt-24 sm:min-h-[28rem] sm:px-6 sm:pb-16 lg:min-h-[32rem]">
+      <h1 id="adherer-titre" class="max-w-3xl text-4xl font-extrabold leading-tight text-white sm:text-5xl lg:text-6xl">
+        {a.titre}
+      </h1>
+      <span class="filet mt-6 w-32" aria-hidden="true"></span>
+      <p lang="co" class="mt-6 font-titre text-xl font-semibold text-white sm:text-2xl">
+        {a.devise}
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-white" aria-label="La démarche">
+    <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
+      {a.paragraphes.map((p) => <p class="mb-6 text-lg leading-relaxed text-encre">{p}</p>)}
+      <p class="mt-10 font-titre text-xl font-semibold leading-snug sm:text-2xl">{a.question}</p>
+      <p class="mt-4 text-lg leading-relaxed text-gris">{a.invitation}</p>
+    </div>
+  </section>
+
+  <FormAdhesion />
+</Base>

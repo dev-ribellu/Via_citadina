@@ -1,0 +1,187 @@
+---
+import { useTraductions } from '../i18n';
+import { url } from '../lib/url';
+
+const t = useTraductions();
+const a = t.adhesion;
+const endpoint = import.meta.env.PUBLIC_SHEETS_ENDPOINT ?? '';
+---
+<section id="formulaire" class="scroll-mt-20 bg-creme" aria-labelledby="formulaire-titre">
+  <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
+    <h2 id="formulaire-titre" class="text-3xl font-bold sm:text-4xl">{a.formTitre}</h2>
+    <span class="filet mt-4" aria-hidden="true"></span>
+
+    <form
+      id="form-adhesion"
+      class="mt-10 space-y-6"
+      novalidate
+      data-endpoint={endpoint}
+      data-messages={JSON.stringify({ ...a.erreurs, succes: a.succes, envoi: a.envoi, envoyer: a.envoyer })}
+    >
+      <!-- Honeypot : invisible pour les humains, rempli par les robots -->
+      <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+        <label for="website">Site web</label>
+        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="grid gap-6 sm:grid-cols-2">
+        <div>
+          <label for="nom" class="label">
+            {a.nom} <span class="text-sm font-normal text-gris">({a.requis})</span>
+          </label>
+          <input type="text" id="nom" name="nom" autocomplete="family-name" required maxlength="100" class="champ" aria-describedby="nom-erreur" />
+          <p id="nom-erreur" class="mt-1 hidden text-sm font-medium text-rouge-fonce"></p>
+        </div>
+        <div>
+          <label for="prenom" class="label">
+            {a.prenom} <span class="text-sm font-normal text-gris">({a.requis})</span>
+          </label>
+          <input type="text" id="prenom" name="prenom" autocomplete="given-name" required maxlength="100" class="champ" aria-describedby="prenom-erreur" />
+          <p id="prenom-erreur" class="mt-1 hidden text-sm font-medium text-rouge-fonce"></p>
+        </div>
+        <div>
+          <label for="email" class="label">
+            {a.email} <span class="text-sm font-normal text-gris">({a.requis})</span>
+          </label>
+          <input type="email" id="email" name="email" autocomplete="email" required maxlength="200" class="champ" aria-describedby="email-erreur" />
+          <p id="email-erreur" class="mt-1 hidden text-sm font-medium text-rouge-fonce"></p>
+        </div>
+        <div>
+          <label for="telephone" class="label">
+            {a.telephone} <span class="text-sm font-normal text-gris">({a.facultatif})</span>
+          </label>
+          <input type="tel" id="telephone" name="telephone" autocomplete="tel" maxlength="30" class="champ" />
+        </div>
+      </div>
+
+      <div>
+        <label for="commentaires" class="label">{a.commentaires}</label>
+        <p id="commentaires-aide" class="text-sm text-gris">{a.commentairesAide}</p>
+        <textarea id="commentaires" name="commentaires" rows="5" maxlength="3000" aria-describedby="commentaires-aide" class="champ"></textarea>
+      </div>
+
+      <div class="border-t border-gray-300 pt-6">
+        <label class="flex items-start gap-3">
+          <input
+            type="checkbox"
+            id="consentement"
+            name="consentement"
+            required
+            class="mt-1 size-5 shrink-0 accent-rouge"
+            aria-describedby="consentement-erreur"
+          />
+          <span class="text-sm leading-relaxed">
+            {a.consentement} <span class="text-gris">({a.requis})</span>
+            <a href={url('/confidentialite')} class="font-medium text-rouge-fonce underline">{a.consentementLien}</a>.
+          </span>
+        </label>
+        <p id="consentement-erreur" class="mt-2 hidden text-sm font-medium text-rouge-fonce"></p>
+      </div>
+
+      <div>
+        <button type="submit" class="btn-primaire w-full text-lg sm:w-auto">{a.envoyer}</button>
+        <div id="form-statut" role="status" aria-live="polite" class="mt-6 hidden rounded-xl p-4 font-medium"></div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  const COOLDOWN_MS = 10_000;
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  const form = document.getElementById('form-adhesion') as HTMLFormElement | null;
+
+  if (form) {
+    const endpoint = form.dataset.endpoint ?? '';
+    const msg = JSON.parse(form.dataset.messages ?? '{}') as Record<string, string>;
+    const bouton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const statut = document.getElementById('form-statut')!;
+    let dernierEnvoi = 0;
+
+    const valeur = (nom: string) =>
+      ((form.elements.namedItem(nom) as HTMLInputElement | null)?.value ?? '').trim();
+
+    function afficherErreur(id: string, texte: string) {
+      const el = document.getElementById(`${id}-erreur`);
+      const input = document.getElementById(id);
+      if (!el || !input) return;
+      el.textContent = texte;
+      el.classList.toggle('hidden', !texte);
+      input.setAttribute('aria-invalid', texte ? 'true' : 'false');
+    }
+
+    function afficherStatut(type: 'succes' | 'erreur' | null, texte = '') {
+      statut.textContent = texte;
+      statut.classList.toggle('hidden', !type);
+      statut.classList.toggle('bg-vert/10', type === 'succes');
+      statut.classList.toggle('text-vert-fonce', type === 'succes');
+      statut.classList.toggle('bg-rouge/10', type === 'erreur');
+      statut.classList.toggle('text-rouge-fonce', type === 'erreur');
+    }
+
+    function valider() {
+      const consentement = (form!.elements.namedItem('consentement') as HTMLInputElement).checked;
+      const erreurs: [string, string][] = [
+        ['nom', valeur('nom') ? '' : msg.nom],
+        ['prenom', valeur('prenom') ? '' : msg.prenom],
+        ['email', EMAIL_RE.test(valeur('email')) ? '' : msg.email],
+        ['consentement', consentement ? '' : msg.consentement],
+      ];
+      let premierInvalide: HTMLElement | null = null;
+      for (const [id, texte] of erreurs) {
+        afficherErreur(id, texte);
+        if (texte && !premierInvalide) premierInvalide = document.getElementById(id);
+      }
+      premierInvalide?.focus();
+      return !premierInvalide;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      afficherStatut(null);
+      if (!valider()) return;
+
+      if (Date.now() - dernierEnvoi < COOLDOWN_MS) {
+        afficherStatut('erreur', msg.cooldown);
+        return;
+      }
+      if (!endpoint) {
+        afficherStatut('erreur', msg.configuration);
+        return;
+      }
+
+      const payload = {
+        type: 'adhesion',
+        website: valeur('website'),
+        nom: valeur('nom'),
+        prenom: valeur('prenom'),
+        email: valeur('email'),
+        telephone: valeur('telephone'),
+        commentaires: valeur('commentaires'),
+        consentement: true,
+      };
+
+      bouton.disabled = true;
+      bouton.textContent = msg.envoi;
+      try {
+        // text/plain évite la requête preflight CORS, qu'Apps Script ne gère pas.
+        const reponse = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+        });
+        const resultat = await reponse.json();
+        if (!resultat.ok) throw new Error(resultat.error ?? 'refus');
+        dernierEnvoi = Date.now();
+        form.reset();
+        afficherStatut('succes', msg.succes);
+      } catch {
+        afficherStatut('erreur', msg.reseau);
+      } finally {
+        bouton.disabled = false;
+        bouton.textContent = msg.envoyer;
+      }
+    });
+  }
+</script>

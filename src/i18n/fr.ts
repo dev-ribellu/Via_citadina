@@ -16,9 +16,9 @@ export const fr = {
   hero: {
     surtitre: 'Culletivu citadinu', // en corse (lang="co" dans Hero.astro)
     // Titre en langue corse (lang="co" dans Hero.astro), une ligne par entrée.
-    titre: ['A Corsica di dumane', 'Si custruì inseme'],
+    titre: ['A Corsica di dumane', 'Si custruisci inseme'],
     accroche:
-      'Pas de résignation, mais réappropriation démocratique. Le rejet du processus d’autonomie par le Sénat ne referme rien : il nous engage à bâtir, ici et maintenant, un véritable projet de société.',
+      'Pas de résignation, mais une réappropriation démocratique. Le rejet du processus d’autonomie par le Sénat ne referme rien : il nous engage à bâtir, ici et maintenant, un véritable projet de société.',
     ctaContribuer: 'Je contribue',
     ctaManifeste: 'Lire le manifeste',
   },
@@ -75,8 +75,54 @@ export const fr = {
       configuration: 'Le formulaire n’est pas encore relié à notre base. Merci de réessayer plus tard.',
     },
   },
+  adhesion: {
+    meta: {
+      titre: 'Prendre part à la démarche – Via Citadina',
+      description:
+        'Rejoignez le mouvement politique commun qui se construit en Corse : à gauche, écologiste, solidaire et démocratique. Laissez-nous vos coordonnées.',
+    },
+    bouton: 'J’adhère',
+    nav: 'Adhérer',
+    titre: 'Pour prendre part à la démarche',
+    // En corse (lang="co" dans adherer.astro).
+    devise: 'A Corsica di dumane si custruisci inseme.',
+    paragraphes: [
+      'Un mouvement politique commun est en train de se construire en Corse. Des citoyennes et citoyens, des collectifs et des mouvements choisissent de mettre leurs forces en commun pour faire émerger une nouvelle dynamique politique, à gauche, écologiste, solidaire et démocratique.',
+      'Notre ambition : construire une Corse qui puisse décider davantage pour elle-même, où chacun puisse vivre dignement, où nos terres, nos ressources, notre culture et notre langue soient préservées, et où l’intérêt collectif prime sur les intérêts particuliers.',
+      'Cette démarche repose sur une conviction : la Corse dispose de toutes les ressources pour maîtriser son avenir. À nous de nous donner les moyens de le construire ensemble.',
+    ],
+    question:
+      'Vous souhaitez suivre cette démarche, participer à la construction du mouvement ou simplement être informé·e de ses prochaines initiatives ?',
+    invitation:
+      'Laissez-nous vos coordonnées à travers ce formulaire. Elles nous permettront de vous tenir informé·e et, si vous le souhaitez, de vous associer aux prochaines étapes de cette construction collective.',
+    formTitre: 'Vos coordonnées',
+    nom: 'Nom',
+    prenom: 'Prénom',
+    email: 'Adresse e-mail',
+    telephone: 'Numéro de téléphone',
+    commentaires: 'Commentaires',
+    commentairesAide: 'Facultatif : vos attentes, vos compétences, la façon dont vous souhaitez participer…',
+    requis: 'obligatoire',
+    facultatif: 'facultatif',
+    consentement:
+      'J’accepte que Via Citadina conserve mes coordonnées pour me tenir informé·e de la démarche et, si je le souhaite, m’associer à ses prochaines étapes. Ces données, qui peuvent révéler des opinions politiques, ne seront jamais cédées. Je peux retirer mon consentement à tout moment.',
+    consentementLien: 'Politique de confidentialité',
+    envoyer: 'Je prends part à la démarche',
+    envoi: 'Envoi en cours…',
+    succes:
+      'Merci ! Votre demande a bien été reçue. Nous reviendrons vers vous pour les prochaines étapes de cette construction collective.',
+    erreurs: {
+      nom: 'Merci d’indiquer votre nom.',
+      prenom: 'Merci d’indiquer votre prénom.',
+      email: 'Merci d’indiquer une adresse e-mail valide.',
+      consentement: 'Pour enregistrer vos coordonnées, merci de cocher la case de consentement.',
+      cooldown: 'Merci de patienter quelques secondes avant un nouvel envoi.',
+      reseau: 'L’envoi a échoué. Vérifiez votre connexion et réessayez.',
+      configuration: 'Le formulaire n’est pas encore relié à notre base. Merci de réessayer plus tard.',
+    },
+  },
   footer: {
-    slogan: 'Pas de résignation, mais réappropriation démocratique.',
+    slogan: 'Pas de résignation, mais une réappropriation démocratique.',
     mentions: 'Mentions légales',
     confidentialite: 'Politique de confidentialité',
     droits: 'Via Citadina',

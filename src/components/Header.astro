@@ -20,6 +20,9 @@ const accueil = Astro.url.pathname === racine || `${Astro.url.pathname}/` === ra
               <a href="#manifeste" class="font-medium text-encre hover:text-rouge-fonce">{t.nav.manifeste}</a>
             </li>
             <li>
+              <a href={url('/adherer')} class="btn-adherer px-4 py-2 text-sm sm:text-base">{t.adhesion.nav}</a>
+            </li>
+            <li>
               <a href="#contribuer" class="btn-primaire px-4 py-2 text-sm sm:text-base">{t.nav.contribuer}</a>
             </li>
           </>

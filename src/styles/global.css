@@ -55,6 +55,10 @@
   .btn-primaire {
     @apply btn bg-rouge text-white hover:bg-rouge-fonce disabled:cursor-not-allowed disabled:opacity-60;
   }
+  /* Vert foncé : contraste 5,5:1 avec le texte blanc (AA) */
+  .btn-adherer {
+    @apply btn bg-vert-fonce text-white hover:bg-encre;
+  }
   .btn-secondaire {
     @apply btn border-2 border-encre text-encre hover:bg-encre hover:text-white;
   }

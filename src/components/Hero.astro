@@ -1,5 +1,6 @@
 ---
 import { useTraductions } from '../i18n';
+import { url } from '../lib/url';
 
 const t = useTraductions();
 ---
@@ -17,6 +18,7 @@ const t = useTraductions();
     </p>
     <div class="mt-10 flex flex-wrap gap-4">
       <a href="#contribuer" class="btn-primaire text-lg">{t.hero.ctaContribuer}</a>
+      <a href={url('/adherer')} class="btn-adherer text-lg">{t.adhesion.bouton}</a>
       <a href="#manifeste" class="btn-secondaire text-lg">{t.hero.ctaManifeste}</a>
     </div>
   </div>
